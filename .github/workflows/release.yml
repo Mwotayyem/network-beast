@@ -1,0 +1,60 @@
+# Pushing a tag like v0.12.0 builds, tests and starts the app on a GitHub runner, then publishes the ZIP as a release.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Tag matches the app version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
+      - name: Build, test and package
+        shell: pwsh
+        run: ./scripts/publish.ps1
+      - name: Start the packaged app
+        shell: pwsh
+        run: |
+          $zip = (Get-Item artifacts/NetworkBeast-*-win-x64.zip).FullName
+          $dir = Join-Path $env:RUNNER_TEMP 'unzipped'
+          Expand-Archive $zip $dir
+          $env:NETWORKBEAST_DATA_DIR = Join-Path $env:RUNNER_TEMP 'nbdata'
+          $p = Start-Process (Join-Path $dir 'NetworkBeast.exe') -PassThru
+          for ($i = 0; $i -lt 60 -and -not $p.HasExited -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }
+          if ($p.HasExited) { throw "The app exited with code $($p.ExitCode)" }
+          if ($p.MainWindowHandle -eq 0) { throw 'No window appeared within 60 seconds' }
+          Start-Sleep 10; $p.Refresh()
+          if ($p.HasExited) { throw "The app closed after starting, code $($p.ExitCode)" }
+          "Window: $($p.MainWindowTitle)"
+          $logs = Get-ChildItem (Join-Path $env:NETWORKBEAST_DATA_DIR 'logs') -File | ForEach-Object { Get-Content $_ }
+          $logs
+          $p.Kill()
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-Item artifacts/NetworkBeast-*-win-x64.zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          $notes = @"
+          **Run it:** download ``$($zip.Name)`` below, right-click it and choose Extract All, then open ``NetworkBeast.exe``. 64-bit Windows; no .NET install needed.
+          The app is not code-signed, so Windows SmartScreen may warn the first time.
+
+          **التشغيل:** حمّل ملف ZIP بالأسفل، وفك الضغط عنه، ثم افتح ``NetworkBeast.exe``. لا تحتاج تثبيت أي شيء.
+          النسخة غير موقّعة رقمياً، فقد يظهر تحذير SmartScreen عند أول تشغيل.
+
+          SHA-256: ``$hash``
+          "@
+          $notes | Out-File notes.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME $zip.FullName --verify-tag --title "NETWORK BEAST $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file notes.md
+          if ($LASTEXITCODE) { throw 'release failed' }

@@ -7,6 +7,8 @@
     <Company>NetworkBeast (local build)</Company>
     <Product>NETWORK BEAST</Product>
     <Copyright>NetworkBeast contributors</Copyright>
+    <!-- Keep the builder's local folder path out of the compiled files. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>
