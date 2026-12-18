@@ -1,0 +1,223 @@
+﻿<UserControl x:Class="NetworkBeast.App.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetworkBeast.App.Controls"
+             xmlns:l="clr-namespace:NetworkBeast.App.Localization">
+    <UserControl.Resources>
+        <Style x:Key="Counter" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="MinWidth" Value="170"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,4,24,20">
+
+            <!-- Consent -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding NeedsConsent, Converter={StaticResource Vis}}" Padding="20">
+                <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+                    <TextBlock Text="{l:Tr Dev.ConsentTitle}" Style="{StaticResource T.H2}"/>
+                    <TextBlock Text="{l:Tr Dev.ConsentBody}" Style="{StaticResource T.Body}" Margin="0,8,0,10"/>
+                    <CheckBox IsChecked="{Binding ConsentAnnouncements}" Content="{l:Tr Settings.DeviceAnnouncements}" Margin="0,0,0,8"/>
+                    <CheckBox IsChecked="{Binding ConsentReachability}" Content="{l:Tr Settings.DeviceReachability}" Margin="0,0,0,12"/>
+                    <TextBlock Text="{l:Tr Dev.ConsentNever}" Style="{StaticResource T.Muted}" Margin="0,0,0,12"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Btn.Primary}" Command="{Binding GrantConsentCommand}" Content="{l:Tr Dev.ConsentAllow}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding HasConsent, Converter={StaticResource Vis}}">
+                <!-- Toolbar -->
+                <WrapPanel>
+                    <Button Style="{StaticResource Btn.Primary}" Command="{Binding RefreshCommand}" Margin="0,0,8,8">
+                        <StackPanel Orientation="Horizontal"><c:Icon Data="{StaticResource Icon.Refresh}" Stroke="{DynamicResource Text.OnAccent}" Width="16" Height="16"/><TextBlock Text="{l:Tr Dev.Refresh}" Margin="6,0,0,0"/></StackPanel>
+                    </Button>
+                    <Button Command="{Binding DeepScanCommand}" Margin="0,0,8,8" ToolTip="{l:Tr Dev.DeepScanTip}" Content="{l:Tr Dev.DeepScan}"/>
+                    <Button Style="{StaticResource Btn.Danger}" Command="{Binding CancelCommand}" Margin="0,0,8,8" Content="{l:Tr Common.Cancel}" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
+                    <TextBlock Text="{Binding Progress}" Style="{StaticResource T.Secondary}" VerticalAlignment="Center" Margin="0,0,16,8"/>
+                    <TextBlock Text="{Binding LastRefresh}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding ScopeText}" Style="{StaticResource T.Secondary}" Margin="0,0,0,8"/>
+
+                <!-- Counters -->
+                <WrapPanel>
+                    <Border Style="{StaticResource Counter}" ToolTip="{l:Tr Dev.RouterConfirmedTip}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Dev.C.RouterConfirmed}" Style="{StaticResource T.Label}"/>
+                            <TextBlock Text="{l:Tr Dev.C.Unavailable}" Style="{StaticResource T.H3}" Foreground="{DynamicResource State.Unknown}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Counter}" ToolTip="{l:Tr Dev.PresenceWhy.ReachableNow}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr PresenceState.ReachableNow}" Style="{StaticResource T.Label}"/>
+                            <TextBlock Text="{Binding ReachableNow}" Style="{StaticResource T.BigValue}" Foreground="{DynamicResource State.Ok}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Counter}" ToolTip="{l:Tr Dev.PresenceWhy.RecentlySeen}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr PresenceState.RecentlySeen}" Style="{StaticResource T.Label}"/>
+                            <TextBlock Text="{Binding RecentlySeen}" Style="{StaticResource T.BigValue}" Foreground="{DynamicResource State.Info}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Counter}" ToolTip="{l:Tr Dev.PresenceWhy.SeenEarlier}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr PresenceState.SeenEarlier}" Style="{StaticResource T.Label}"/>
+                            <TextBlock Text="{Binding SeenEarlier}" Style="{StaticResource T.BigValue}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Counter}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Dev.C.UnknownType}" Style="{StaticResource T.Label}"/>
+                            <TextBlock Text="{Binding UnknownType}" Style="{StaticResource T.BigValue}" Foreground="{DynamicResource State.Unknown}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+                <Border Style="{StaticResource Pill}" Padding="12,8" Margin="0,0,0,12" HorizontalAlignment="Left" BorderBrush="{DynamicResource State.Info}">
+                    <TextBlock Text="{l:Tr Dev.Visibility}" Style="{StaticResource T.Secondary}" MaxWidth="1000"/>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="400"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- List -->
+                    <Border Style="{StaticResource Card}" Padding="12">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,8">
+                                <ComboBox Width="190" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" DisplayMemberPath="Display" Margin="0,0,8,6" AutomationProperties.Name="{l:Tr Dev.Filter}"/>
+                                <Grid Width="240" Margin="0,0,8,6">
+                                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:Tr Dev.Search}" ToolTip="{l:Tr Dev.Search}" Padding="30,6,8,6"/>
+                                    <c:Icon Data="{StaticResource Icon.Search}" Stroke="{DynamicResource Text.Muted}" Width="16" Height="16" HorizontalAlignment="Left" Margin="9,0,0,0"/>
+                                </Grid>
+                                <TextBlock Style="{StaticResource T.Muted}" VerticalAlignment="Center"><Run Text="{Binding Rows.Count, Mode=OneWay}"/><Run Text=" / "/><Run Text="{Binding Total, Mode=OneWay}"/></TextBlock>
+                            </WrapPanel>
+                            <TextBlock Text="{l:Tr Dev.Empty}" Style="{StaticResource T.Muted}" Visibility="{Binding IsEmpty, Converter={StaticResource Vis}}"/>
+                            <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" MaxHeight="620"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:Tr Nav.Devices}">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,0,0,6"/>
+                                        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd" Background="{DynamicResource Bg.Panel}" CornerRadius="10" Padding="12,8" BorderThickness="1" BorderBrush="Transparent">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Border.Strong}"/></Trigger>
+                                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="2*"/>
+                                                <ColumnDefinition Width="1.2*"/>
+                                                <ColumnDefinition Width="1.3*"/>
+                                                <ColumnDefinition Width="118"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource Bg.Input}" Margin="0,0,10,0">
+                                                <c:Icon Data="{Binding TypeIcon}" Stroke="{DynamicResource Text.Primary}" Width="20" Height="20"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Badges, Mode=OneWay}" Foreground="{DynamicResource Accent2}" FontSize="11"/></TextBlock>
+                                                <TextBlock Text="{Binding TypeText}" Style="{StaticResource T.Muted}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Ip}" Style="{StaticResource T.Value}" HorizontalAlignment="Left"/>
+                                                <TextBlock Text="{Binding Mac}" Style="{StaticResource T.Value}" Foreground="{DynamicResource Text.Muted}" FontSize="11.5" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3">
+                                                <TextBlock Text="{Binding LastSeen}" Style="{StaticResource T.Muted}" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                                <TextBlock Text="{Binding Sources}" Style="{StaticResource T.Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="4" CornerRadius="9" Padding="8,2" VerticalAlignment="Center" HorizontalAlignment="Right" Background="{Binding PresenceBrush, Converter={StaticResource Soft}}">
+                                                <TextBlock Text="{Binding PresenceText}" Foreground="{Binding PresenceBrush}" FontWeight="SemiBold" FontSize="12"/>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Command="{Binding ExportCsvCommand}" Margin="0,0,6,6" Content="{l:Tr History.ExportCsv}"/>
+                                <Button Command="{Binding ExportJsonCommand}" Margin="0,0,6,6" Content="{l:Tr History.ExportJson}"/>
+                                <CheckBox IsChecked="{Binding IncludeIdentifiersInExport}" Content="{l:Tr History.IncludeIds}" Margin="6,0,12,6" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource Btn.Danger}" Command="{Binding ClearInventoryCommand}" Margin="0,0,6,6" Content="{l:Tr Dev.Clear}"/>
+                                <Button Style="{StaticResource Btn.Ghost}" Command="{Binding RevokeConsentCommand}" Margin="0,0,6,6" Content="{l:Tr Dev.Revoke}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Details -->
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0" VerticalAlignment="Top">
+                        <Grid>
+                            <TextBlock Text="{l:Tr Dev.SelectHint}" Style="{StaticResource T.Muted}" Visibility="{Binding Selected, Converter={StaticResource IsNull}}"/>
+                            <StackPanel Visibility="{Binding Selected, Converter={StaticResource NotNull}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource Bg.Input}">
+                                        <c:Icon Data="{Binding Selected.TypeIcon}" Stroke="{DynamicResource Text.Primary}" Width="24" Height="24"/>
+                                    </Border>
+                                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource T.H2}" TextTrimming="CharacterEllipsis" MaxWidth="300"/>
+                                        <TextBlock Text="{Binding Selected.NameSource}" Style="{StaticResource T.Muted}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="{l:Tr Dev.Rename}" Style="{StaticResource T.Label}" Margin="0,12,0,2"/>
+                                <TextBox Text="{Binding EditLabel, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:Tr Dev.Rename}"/>
+                                <CheckBox IsChecked="{Binding EditMine}" Content="{l:Tr Dev.ThisIsMine}" Margin="0,8,0,0"/>
+                                <CheckBox IsChecked="{Binding EditFavorite}" Content="{l:Tr Dev.Favorite}" Margin="0,8,0,0"/>
+                                <TextBlock Text="{l:Tr Dev.LabelNote}" Style="{StaticResource T.Muted}" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Style="{StaticResource Btn.Primary}" Command="{Binding SaveLabelCommand}" Content="{l:Tr Common.Save}" Margin="0,0,8,0"/>
+                                    <Button Command="{Binding CheckSelectedCommand}" Content="{l:Tr Dev.CheckNow}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding CheckResult}" Style="{StaticResource T.Secondary}" Margin="0,6,0,0"/>
+                                <Border Style="{StaticResource Divider}"/>
+                                <ItemsControl ItemsSource="{Binding SelectedDetails}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Label}" Style="{StaticResource T.Muted}"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Value}" TextWrapping="Wrap">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource T.Body}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsValueLtr}" Value="True">
+                                                                        <Setter Property="FlowDirection" Value="LeftToRight"/>
+                                                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Source}" Style="{StaticResource T.Muted}" FontSize="11" Visibility="{Binding Source, Converter={StaticResource NotNull}}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

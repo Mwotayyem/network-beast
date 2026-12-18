@@ -1,0 +1,52 @@
+<UserControl x:Class="NetworkBeast.App.Controls.MetricCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetworkBeast.App.Controls"
+             xmlns:l="clr-namespace:NetworkBeast.App.Localization"
+             AutomationProperties.Name="{Binding AccessibleName}">
+    <Border Style="{StaticResource Card}" Padding="14,12" BorderBrush="{Binding VerdictBrush}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource T.Label}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <ToggleButton Grid.Column="1" Style="{StaticResource Toggle.Icon}" Height="26" Width="26" Padding="4" IsChecked="{Binding IsExpanded}"
+                              ToolTip="{l:Tr M.Explain}" AutomationProperties.Name="{l:Tr M.Explain}">
+                    <c:Icon Data="{StaticResource Icon.Question}" Stroke="{DynamicResource Text.Secondary}" Width="16" Height="16"/>
+                </ToggleButton>
+            </Grid>
+            <WrapPanel Margin="0,6,0,0">
+                <TextBlock Text="{Binding ValueText}" Style="{StaticResource T.BigValue}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <Border CornerRadius="9" Padding="7,2" VerticalAlignment="Center" Background="{Binding VerdictBrush, Converter={StaticResource Soft}}" BorderBrush="{Binding VerdictBrush}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <c:Icon Data="{Binding VerdictIcon}" Stroke="{Binding VerdictBrush}" Width="14" Height="14" StrokeThickness="2.2"/>
+                        <TextBlock Text="{Binding VerdictText}" Foreground="{Binding VerdictBrush}" FontWeight="Bold" FontSize="12.5" Margin="5,0,0,0"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+            <TextBlock Text="{Binding OneLiner}" Style="{StaticResource T.Secondary}" FontSize="12.5" Margin="0,6,0,0"
+                       Visibility="{Binding DataContext.ShowOneLiners, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}}"/>
+            <c:SparkLine Values="{Binding Spark}" Stroke="{DynamicResource Accent}" Height="20" Margin="0,6,0,0"/>
+
+            <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource Vis}}" Margin="0,8,0,0">
+                <Border Style="{StaticResource Divider}" Margin="0,2,0,8"/>
+                <TextBlock Text="{l:Tr M.Q.What}" Style="{StaticResource T.H3}" FontSize="13"/>
+                <TextBlock Text="{Binding What}" Style="{StaticResource T.Body}" Margin="0,2,0,6"/>
+                <TextBlock Text="{l:Tr M.Q.IsGood}" Style="{StaticResource T.H3}" FontSize="13"/>
+                <TextBlock Text="{Binding IsGood}" Style="{StaticResource T.Body}" Margin="0,2,0,6"/>
+                <TextBlock Text="{l:Tr M.Q.Do}" Style="{StaticResource T.H3}" FontSize="13"/>
+                <TextBlock Text="{Binding WhatToDo}" Style="{StaticResource T.Body}" Margin="0,2,0,8"/>
+                <TextBlock Style="{StaticResource T.Muted}"><Run Text="{l:Tr M.DirectionLabel}"/><Run Text=": "/><Run Text="{Binding Direction, Mode=OneWay}"/></TextBlock>
+                <c:RangeBar Segments="{Binding Segments}" Marker="{Binding Marker}" Height="16" Margin="0,6,0,2"/>
+                <TextBlock Text="{Binding BandsText}" Style="{StaticResource T.Muted}" FontSize="11.5"/>
+                <TextBlock Text="{Binding Evidence}" Style="{StaticResource T.Muted}" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding ConfidenceText}" Style="{StaticResource T.Muted}"/>
+                <TextBlock Text="{Binding StaleText}" Foreground="{DynamicResource State.Warn}" Visibility="{Binding StaleText, Converter={StaticResource NotNull}}"/>
+                <Button Style="{StaticResource Btn.Ghost}" HorizontalAlignment="Left" Padding="0,4" Command="{Binding ToggleFormulaCommand}" Content="{l:Tr M.TechButton}"/>
+                <TextBlock Text="{Binding Formula}" Style="{StaticResource T.Muted}" Visibility="{Binding ShowFormula, Converter={StaticResource Vis}}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

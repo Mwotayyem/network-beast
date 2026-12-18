@@ -1,0 +1,208 @@
+<UserControl x:Class="NetworkBeast.App.Views.MonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetworkBeast.App.Controls"
+             xmlns:l="clr-namespace:NetworkBeast.App.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,4,24,20">
+            <!-- controls -->
+            <WrapPanel>
+                <ComboBox Width="170" ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow}" DisplayMemberPath="Display" Margin="0,0,8,8"
+                          AutomationProperties.Name="{l:Tr Monitor.Window}" ToolTip="{l:Tr Monitor.Window}"/>
+                <Button Command="{Binding TogglePauseCommand}" Margin="0,0,8,8">
+                    <TextBlock>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{l:Tr Monitor.Pause}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="Text" Value="{l:Tr Monitor.Resume}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Button>
+                <TextBlock Text="{Binding PausedText}" Foreground="{DynamicResource State.Warn}" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                <TextBlock Text="{Binding Quality}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+            </WrapPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,4,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Monitor.RttTitle}" Style="{StaticResource T.H3}"/>
+                    <TextBlock Text="{l:Tr Monitor.RttNote}" Style="{StaticResource T.Muted}" Margin="0,2,0,8"/>
+                    <c:TimeSeriesChart Data="{Binding RttChart}" Height="210"/>
+                    <StackPanel Orientation="Horizontal" Margin="52,6,0,0">
+                        <Rectangle Width="16" Height="3" Fill="{DynamicResource Accent2}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{l:Tr Monitor.Series.Gateway}" Style="{StaticResource T.Muted}" Margin="6,0,16,0"/>
+                        <Rectangle Width="16" Height="3" Fill="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{l:Tr Monitor.Series.TargetShort}" Style="{StaticResource T.Muted}" Margin="6,0,16,0"/>
+                        <Rectangle Width="3" Height="8" Fill="{DynamicResource State.Bad}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{l:Tr Monitor.LostMarker}" Style="{StaticResource T.Muted}" Margin="6,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Monitor.RateTitle}" Style="{StaticResource T.H3}"/>
+                    <TextBlock Text="{l:Tr Map.Flow.Tip}" Style="{StaticResource T.Muted}" Margin="0,2,0,8"/>
+                    <c:TimeSeriesChart Data="{Binding RateChart}" Height="180"/>
+                    <StackPanel Orientation="Horizontal" Margin="52,6,0,0">
+                        <Rectangle Width="16" Height="3" Fill="{DynamicResource Flow.Down}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{l:Tr Map.Legend.Down}" Style="{StaticResource T.Muted}" Margin="6,0,16,0"/>
+                        <Rectangle Width="16" Height="3" Fill="{DynamicResource Flow.Up}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{l:Tr Map.Legend.Up}" Style="{StaticResource T.Muted}" Margin="6,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- stats table -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Monitor.StatsTitle}" Style="{StaticResource T.H3}" Margin="0,0,0,8"/>
+                    <Grid TextElement.Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.3*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Monitor.Col.Series}"/>
+                        <TextBlock Grid.Column="9" Text="{l:Tr Monitor.Col.Verdict}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Tr Monitor.Col.Samples}"/>
+                        <TextBlock Grid.Column="2" Text="{l:Tr Detail.Loss}"/>
+                        <TextBlock Grid.Column="3" Text="min"/>
+                        <TextBlock Grid.Column="4" Text="{l:Tr Detail.Median}"/>
+                        <TextBlock Grid.Column="5" Text="avg"/>
+                        <TextBlock Grid.Column="6" Text="p95"/>
+                        <TextBlock Grid.Column="7" Text="max"/>
+                        <TextBlock Grid.Column="8" Text="{l:Tr Detail.Jitter}"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Stats}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.3*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Series}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="9" Text="{Binding Verdict}" Foreground="{Binding VerdictBrush}" FontWeight="SemiBold" ToolTip="{Binding VerdictWhy}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Samples}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Loss}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Min}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Median}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding Avg}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="6" Text="{Binding P95}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="7" Text="{Binding Max}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="8" Text="{Binding Jitter}" Style="{StaticResource T.Value}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{l:Tr Monitor.StatsNote}" Style="{StaticResource T.Muted}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <!-- traceroute -->
+                <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Trace.Title}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Trace.Desc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding Map.TraceRouteCommand}" IsEnabled="{Binding HeavyAllowed}" Margin="0,0,8,0">
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{l:Tr Trace.Button}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Map.IsTracing}" Value="True">
+                                                    <Setter Property="Text" Value="{l:Tr Trace.Stop}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Button>
+                            <Button Command="{Binding Map.ClearHopsCommand}" Content="{l:Tr Trace.Clear}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Map.TraceStatus}" Style="{StaticResource T.Secondary}" Margin="0,8,0,4"/>
+                        <TextBlock Text="{l:Tr Trace.BlockedGaming}" Foreground="{DynamicResource State.Warn}" Visibility="{Binding HeavyAllowed, Converter={StaticResource InvVis}}"/>
+                        <ItemsControl ItemsSource="{Binding HopRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="140"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Ttl}" Style="{StaticResource T.Value}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Address}" Style="{StaticResource T.Value}" HorizontalAlignment="Left"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Rtt}" Style="{StaticResource T.Value}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Status}" Style="{StaticResource T.Muted}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- speed test -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Speed.Title}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Speed.Desc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{Binding SpeedConfigText}" Style="{StaticResource T.Secondary}" Margin="0,0,0,8"/>
+                        <Button HorizontalAlignment="Left" Command="{Binding RunSpeedTestCommand}" IsEnabled="{Binding SpeedConfigured}">
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{l:Tr Speed.Start}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SpeedRunning}" Value="True">
+                                                <Setter Property="Text" Value="{l:Tr Speed.Stop}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Button>
+                        <TextBlock Text="{Binding SpeedStatus}" Style="{StaticResource T.Secondary}" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding SpeedResult}" Style="{StaticResource T.Body}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding SpeedFinding}" Style="{StaticResource T.Secondary}" Margin="0,4,0,0"/>
+
+                        <Border Style="{StaticResource Divider}"/>
+                        <TextBlock Text="{l:Tr Import.Title}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Import.Desc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="{l:Tr Import.Down}" Style="{StaticResource T.Label}"/>
+                                <TextBox Text="{Binding ImportDown, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:Tr Import.Down}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                <TextBlock Text="{l:Tr Import.Up}" Style="{StaticResource T.Label}"/>
+                                <TextBox Text="{Binding ImportUp, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:Tr Import.Up}"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{l:Tr Import.Source}" Style="{StaticResource T.Label}" Margin="0,8,0,0"/>
+                        <TextBox Text="{Binding ImportSource, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:Tr Import.Source}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Command="{Binding ImportSpeedCommand}" Content="{l:Tr Import.Save}"/>
+                            <TextBlock Text="{Binding ImportStatus}" Style="{StaticResource T.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

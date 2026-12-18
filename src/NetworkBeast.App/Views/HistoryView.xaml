@@ -1,0 +1,151 @@
+<UserControl x:Class="NetworkBeast.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetworkBeast.App.Controls"
+             xmlns:l="clr-namespace:NetworkBeast.App.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,4,24,20">
+            <WrapPanel>
+                <ComboBox Width="170" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" DisplayMemberPath="Display" Margin="0,0,8,8" AutomationProperties.Name="{l:Tr History.Range}"/>
+                <Button Command="{Binding LoadCommand}" Margin="0,0,8,8" Content="{l:Tr Profile.Refresh}"/>
+                <Button Command="{Binding ExportJsonCommand}" Margin="0,0,8,8" Content="{l:Tr History.ExportJson}"/>
+                <Button Command="{Binding ExportCsvCommand}" Margin="0,0,8,8" Content="{l:Tr History.ExportCsv}"/>
+                <CheckBox IsChecked="{Binding IncludeIdentifiers}" Content="{l:Tr History.IncludeIds}" Margin="0,0,16,8" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource Btn.Danger}" Command="{Binding ClearAllCommand}" Margin="0,0,8,8" Content="{l:Tr History.Clear}"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding StorageInfo}" Style="{StaticResource T.Muted}" Margin="0,0,0,8"/>
+            <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource Vis}}" Margin="0,0,0,12">
+                <TextBlock Text="{l:Tr History.Empty}" Style="{StaticResource T.Secondary}"/>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr History.Daily}" Style="{StaticResource T.H3}" Margin="0,0,0,8"/>
+                    <Grid TextElement.Foreground="{DynamicResource Text.Muted}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr History.Col.Day}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Tr Monitor.Col.Series}"/>
+                        <TextBlock Grid.Column="2" Text="{l:Tr History.Col.Minutes}"/>
+                        <TextBlock Grid.Column="3" Text="avg"/>
+                        <TextBlock Grid.Column="4" Text="{l:Tr History.Col.WorstP95}"/>
+                        <TextBlock Grid.Column="5" Text="{l:Tr Detail.Jitter}"/>
+                        <TextBlock Grid.Column="6" Text="{l:Tr Detail.Loss}"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Daily}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Day}" Style="{StaticResource T.Value}" HorizontalAlignment="Left"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Series}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Minutes}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Avg}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding WorstP95}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding Jitter}" Style="{StaticResource T.Value}"/>
+                                    <TextBlock Grid.Column="6" Text="{Binding Loss}" Style="{StaticResource T.Value}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr History.HourTitle}" Style="{StaticResource T.H3}"/>
+                    <TextBlock Text="{Binding HourNote}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Hours}" Visibility="{Binding HasHourData, Converter={StaticResource Vis}}" FlowDirection="LeftToRight">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel ToolTip="{Binding Tooltip}" Margin="1,0">
+                                    <Grid Height="84">
+                                        <Border VerticalAlignment="Bottom" Height="{Binding Height}" Background="{Binding Brush}" CornerRadius="3,3,0,0"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Hour}" Style="{StaticResource T.Muted}" FontSize="10" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr History.Scans}" Style="{StaticResource T.H3}" Margin="0,0,0,6"/>
+                        <ItemsControl ItemsSource="{Binding Scans}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Margin="0,0,0,6" HorizontalContentAlignment="Stretch" Padding="10,6" Command="{Binding DataContext.OpenScanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock><Run Text="{Binding When, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Verdict, Mode=OneWay}" Foreground="{Binding Brush}" FontWeight="SemiBold"/></TextBlock>
+                                            <TextBlock Style="{StaticResource T.Muted}"><Run Text="{Binding Target, Mode=OneWay}"/><Run Text=" — "/><Run Text="{Binding Summary, Mode=OneWay}"/></TextBlock>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{l:Tr History.Fixes}" Style="{StaticResource T.H3}" Margin="0,12,0,6"/>
+                        <TextBlock Text="{l:Tr Fix.JournalEmpty}" Style="{StaticResource T.Muted}" Visibility="{Binding Fixes.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                        <ItemsControl ItemsSource="{Binding Fixes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,3">
+                                        <TextBlock><Run Text="{Binding When, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding Outcome, Mode=OneWay}" Foreground="{Binding Brush}" FontWeight="SemiBold"/></TextBlock>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource T.Muted}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>                        <TextBlock Text="{l:Tr History.SpeedTests}" Style="{StaticResource T.H3}" Margin="0,12,0,6"/>
+                        <ItemsControl ItemsSource="{Binding SpeedTests}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,3">
+                                        <TextBlock><Run Text="{Binding When, Mode=OneWay}"/><Run Text="  ↓ "/><Run Text="{Binding Down, Mode=OneWay}"/><Run Text="  ↑ "/><Run Text="{Binding Up, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Style="{StaticResource T.Muted}"><Run Text="{Binding Source, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Note, Mode=OneWay}"/></TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr History.Events}" Style="{StaticResource T.H3}" Margin="0,0,0,6"/>
+                        <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Events}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="125"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Width="8" Height="8" Fill="{Binding Brush}" Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Time}" Style="{StaticResource T.Muted}" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Text}" Style="{StaticResource T.Body}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

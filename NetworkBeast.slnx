@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetworkBeast.App/NetworkBeast.App.csproj" />
+    <Project Path="src/NetworkBeast.Core/NetworkBeast.Core.csproj" />
+    <Project Path="src/NetworkBeast.Infrastructure/NetworkBeast.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetworkBeast.Tests/NetworkBeast.Tests.csproj" />
+  </Folder>
+</Solution>

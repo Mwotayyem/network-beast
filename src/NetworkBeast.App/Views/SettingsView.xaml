@@ -1,0 +1,221 @@
+<UserControl x:Class="NetworkBeast.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetworkBeast.App.Controls"
+             xmlns:l="clr-namespace:NetworkBeast.App.Localization">
+    <UserControl.Resources>
+        <!-- One labelled dropdown bound to an OptionSetting -->
+        <Style x:Key="OptCombo" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="ItemsSource" Value="{Binding Options}"/>
+            <Setter Property="SelectedItem" Value="{Binding Selected}"/>
+            <Setter Property="DisplayMemberPath" Value="Display"/>
+            <Setter Property="Width" Value="240"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,2,0,10"/>
+        </Style>
+        <Style x:Key="SectionCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="24,4,24,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,6,0">
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.General}" Style="{StaticResource T.H3}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{l:Tr Settings.Language}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding Language}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.Language}"/>
+                        <TextBlock Text="{l:Tr Settings.Theme}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding Theme}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.Theme}"/>
+                        <TextBlock Text="{l:Tr Settings.Motion}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding Motion}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.Motion}"/>
+                        <CheckBox IsChecked="{Binding Notifications}" Content="{l:Tr Settings.Notifications}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Monitoring}" Style="{StaticResource T.H3}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{l:Tr Settings.MonitoringDesc}" Style="{StaticResource T.Muted}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding LiveMonitoring}" Content="{l:Tr Settings.LiveMonitoring}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{l:Tr Settings.PingInterval}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding PingInterval}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.PingInterval}"/>
+                        <TextBlock Text="{l:Tr Settings.ThroughputInterval}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding ThroughputInterval}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.ThroughputInterval}"/>
+                        <TextBlock Text="{l:Tr Settings.ProbeTimeout}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding ProbeTimeout}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.ProbeTimeout}"/>
+                        <TextBlock Text="{l:Tr Settings.ScanProbes}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding ScanProbes}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.ScanProbes}"/>
+                        <TextBlock Text="{l:Tr Settings.GamingPing}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding GamingPing}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.GamingPing}"/>
+                        <TextBlock Text="{l:Tr Settings.GamingThroughput}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding GamingThroughput}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.GamingThroughput}"/>
+                        <TextBlock Text="{l:Tr Settings.CpuBackoff}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding CpuBackoff}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.CpuBackoff}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Interpretation}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Settings.InterpretationDesc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{l:Tr Profile.UseFor}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding Profile}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Profile.UseFor}"/>
+                        <CheckBox IsChecked="{Binding SimpleMode}" Content="{l:Tr Settings.SimpleMode}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding ExplainSimply}" Content="{l:Tr Settings.ExplainSimply}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Nav.Devices}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Settings.DevicesDesc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Margin="0,0,0,8">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource T.Secondary}">
+                                    <Setter Property="Text" Value="{l:Tr Settings.DeviceConsentOff}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DeviceConsent}" Value="True">
+                                            <Setter Property="Text" Value="{l:Tr Settings.DeviceConsentOn}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <CheckBox IsChecked="{Binding DeviceAutoRefresh}" Content="{l:Tr Settings.DeviceAutoRefresh}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding DeviceAnnouncements}" Content="{l:Tr Settings.DeviceAnnouncements}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding DeviceReachability}" Content="{l:Tr Settings.DeviceReachability}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding DeviceNotifyNew}" Content="{l:Tr Settings.DeviceNotifyNew}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding ShowDevicesOnMap}" Content="{l:Tr Map.ShowDevices}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{l:Tr Settings.DeviceRetention}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding DeviceRetention}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.DeviceRetention}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Windows}" Style="{StaticResource T.H3}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding StartWithWindows, Mode=OneWay}" Command="{Binding ToggleStartupCommand}" Content="{l:Tr Settings.StartWithWindows}"/>
+                        <TextBlock Text="{Binding StartupStatus}" Style="{StaticResource T.Muted}" Margin="48,2,0,8"/>
+                        <CheckBox IsChecked="{Binding MinimizeToTray}" Content="{l:Tr Settings.Tray}" Margin="0,0,0,8"/>
+                        <CheckBox IsChecked="{Binding DemoMode}" Content="{l:Tr Settings.Demo}"/>
+                        <TextBlock Text="{l:Tr Settings.DemoDesc}" Style="{StaticResource T.Muted}" Margin="48,2,0,4"/>
+                        <StackPanel Orientation="Horizontal" Margin="48,4,0,0" Visibility="{Binding DemoRestartNeeded, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{l:Tr Settings.RestartNeeded}" Foreground="{DynamicResource State.Warn}" VerticalAlignment="Center"/>
+                            <Button Command="{Binding RestartAppCommand}" Content="{l:Tr Settings.RestartNow}" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Targets}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Settings.TargetsDesc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <ItemsControl ItemsSource="{Binding Targets}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Host}" Style="{StaticResource T.Value}" Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource Btn.Ghost}" Command="{Binding DataContext.RemoveTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Visibility="{Binding BuiltIn, Converter={StaticResource InvVis}}" AutomationProperties.Name="{l:Tr Common.Remove}" ToolTip="{l:Tr Common.Remove}">
+                                            <c:Icon Data="{StaticResource Icon.Trash}" Stroke="{DynamicResource Text.Secondary}" Width="16" Height="16"/>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="{l:Tr Settings.TargetName}" Style="{StaticResource T.Label}"/><TextBox Text="{Binding NewTargetName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:Tr Settings.TargetName}"/></StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,0,6,0"><TextBlock Text="{l:Tr Settings.TargetHost}" Style="{StaticResource T.Label}"/><TextBox Text="{Binding NewTargetHost, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:Tr Settings.TargetHost}"/></StackPanel>
+                            <Button Grid.Column="2" VerticalAlignment="Bottom" Command="{Binding AddTargetCommand}" Content="{l:Tr Common.Add}"/>
+                        </Grid>
+                        <TextBlock Text="{l:Tr Settings.DnsHost}" Style="{StaticResource T.Label}" Margin="0,12,0,0"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding DnsTestHost, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:Tr Settings.DnsHost}"/>
+                            <Button Grid.Column="1" Margin="6,0,0,0" Command="{Binding SaveDnsHostCommand}" Content="{l:Tr Common.Save}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding TargetStatus}" Style="{StaticResource T.Secondary}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Speed.Title}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Settings.SpeedDesc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{l:Tr Speed.Url}" Style="{StaticResource T.Label}"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding SpeedUrl, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:Tr Speed.Url}"/>
+                            <Button Grid.Column="1" Margin="6,0,0,0" Command="{Binding SaveSpeedUrlCommand}" Content="{l:Tr Common.Save}"/>
+                        </Grid>
+                        <TextBlock Text="{l:Tr Speed.MaxData}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding SpeedMaxMb}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Speed.MaxData}"/>
+                        <TextBlock Text="{l:Tr Speed.MaxTime}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding SpeedMaxSec}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Speed.MaxTime}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Privacy}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{l:Tr Settings.PrivacyDesc}" Style="{StaticResource T.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{l:Tr Settings.Retention}" Style="{StaticResource T.Label}"/>
+                        <ComboBox DataContext="{Binding Retention}" Style="{StaticResource OptCombo}" AutomationProperties.Name="{l:Tr Settings.Retention}"/>
+                        <WrapPanel>
+                            <Button Command="{Binding OpenDataFolderCommand}" Margin="0,0,6,6" Content="{l:Tr Settings.OpenData}"/>
+                            <Button Command="{Binding OpenLogCommand}" Margin="0,0,6,6" Content="{l:Tr Settings.OpenLog}"/>
+                            <Button Command="{Binding ExportDiagnosticsCommand}" Margin="0,0,6,6" Content="{l:Tr Settings.ExportDiagnostics}"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource T.Muted}" Margin="0,4,0,0"><Run Text="{l:Tr Settings.DataFolder}"/><Run Text=": "/><Run Text="{Binding DataFolder, Mode=OneWay}"/></TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr About.Title}" Style="{StaticResource T.H3}"/>
+                        <TextBlock Text="{Binding VersionText}" Style="{StaticResource T.Secondary}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding ResourceText}" Style="{StaticResource T.Secondary}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{l:Tr About.NoAi}" Style="{StaticResource T.Body}" Margin="0,8,0,0"/>
+                        <TextBlock Text="{l:Tr About.Licenses}" Style="{StaticResource T.Label}" Margin="0,10,0,4"/>
+                        <ItemsControl ItemsSource="{Binding Licenses}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,2">
+                                        <TextBlock><Run Text="{Binding Component, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" — "/><Run Text="{Binding License, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Text="{Binding Use}" Style="{StaticResource T.Muted}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{l:Tr About.Limits}" Style="{StaticResource T.Muted}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

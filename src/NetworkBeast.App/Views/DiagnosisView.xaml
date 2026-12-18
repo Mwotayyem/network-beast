@@ -1,0 +1,285 @@
+<UserControl x:Class="NetworkBeast.App.Views.DiagnosisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetworkBeast.App.Controls"
+             xmlns:l="clr-namespace:NetworkBeast.App.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,4,24,20">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <TextBlock Text="{l:Tr Protection.Policy}" Style="{StaticResource T.Secondary}" TextWrapping="Wrap"/>
+            </Border>
+            <!-- Run card -->
+            <Border Style="{StaticResource Card}" DataContext="{Binding Scan}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Diag.Title}" Style="{StaticResource T.H2}"/>
+                        <TextBlock Text="{l:Tr Diag.Desc}" Style="{StaticResource T.Secondary}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{l:Tr Diag.Safe}" Style="{StaticResource T.Muted}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Style="{StaticResource Btn.Primary}" Command="{Binding ScanCommand}" Visibility="{Binding IsScanning, Converter={StaticResource InvVis}}">
+                            <StackPanel Orientation="Horizontal"><c:Icon Data="{StaticResource Icon.Scan}" Stroke="{DynamicResource Text.OnAccent}"/><TextBlock Text="{l:Tr Diag.Run}" Margin="8,0,0,0"/></StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Btn.Danger}" Command="{Binding CancelCommand}" Visibility="{Binding IsScanning, Converter={StaticResource Vis}}" Content="{l:Tr Scan.Cancel}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Diagnose & Fix -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" DataContext="{Binding Fix}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Fix.Title}" Style="{StaticResource T.H2}"/>
+                            <TextBlock Text="{l:Tr Fix.Desc}" Style="{StaticResource T.Secondary}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Button Style="{StaticResource Btn.Primary}" Command="{Binding DiagnoseAndFixCommand}" Visibility="{Binding IsBusy, Converter={StaticResource InvVis}}">
+                                <StackPanel Orientation="Horizontal"><c:Icon Data="{StaticResource Icon.Wrench}" Stroke="{DynamicResource Text.OnAccent}"/><TextBlock Text="{l:Tr Fix.Button}" Margin="8,0,0,0"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Btn.Danger}" Command="{Binding CancelCommand}" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}" Content="{l:Tr Scan.Cancel}"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding Phase}" Style="{StaticResource T.Body}" FontWeight="SemiBold" Margin="0,10,0,0" Visibility="{Binding Phase, Converter={StaticResource NotNull}}"/>
+                    <TextBlock Text="{Binding PlanSummary}" Style="{StaticResource T.Secondary}" Visibility="{Binding PlanSummary, Converter={StaticResource NotNull}}"/>
+
+                    <StackPanel Visibility="{Binding HasPlan, Converter={StaticResource Vis}}" Margin="0,8,0,0">
+                        <StackPanel.Resources>
+                            <DataTemplate x:Key="FixItem">
+                                <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Background="{DynamicResource Bg.Panel}" CornerRadius="6" Padding="12,8" Margin="0,4">
+                                    <StackPanel>
+                                        <CheckBox IsChecked="{Binding IsSelected}" Visibility="{Binding IsActionable, Converter={StaticResource Vis}}" FontWeight="SemiBold">
+                                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                        </CheckBox>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Visibility="{Binding IsAdvisory, Converter={StaticResource Vis}}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Evidence}" Style="{StaticResource T.Secondary}" Visibility="{Binding Evidence, Converter={StaticResource NotNull}}"/>
+                                        <TextBlock Style="{StaticResource T.Body}" Visibility="{Binding Why, Converter={StaticResource NotNull}}"><Run Text="{l:Tr Fix.WhyLabel}" FontWeight="SemiBold"/><Run Text=" "/><Run Text="{Binding Why, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Style="{StaticResource T.Body}" Visibility="{Binding Affects, Converter={StaticResource NotNull}}"><Run Text="{l:Tr Fix.ChangesLabel}" FontWeight="SemiBold"/><Run Text=" "/><Run Text="{Binding Affects, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Style="{StaticResource T.Body}" Visibility="{Binding Expected, Converter={StaticResource NotNull}}"><Run Text="{l:Tr Fix.ExpectedLabel}" FontWeight="SemiBold"/><Run Text=" "/><Run Text="{Binding Expected, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Style="{StaticResource T.Muted}" Visibility="{Binding Verify, Converter={StaticResource NotNull}}"><Run Text="{l:Tr Fix.VerifyLabel}"/><Run Text=" "/><Run Text="{Binding Verify, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Text="{Binding Badges}" Style="{StaticResource T.Muted}" FontSize="11.5" Visibility="{Binding Badges, Converter={StaticResource NotNull}}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </StackPanel.Resources>
+                        <TextBlock Text="{l:Tr FixPlanGroup.SafeToApply}" Style="{StaticResource T.H3}" Foreground="{DynamicResource State.Ok}" Margin="0,6,0,0"/>
+                        <TextBlock Text="{l:Tr Fix.Group.SafeDesc}" Style="{StaticResource T.Muted}"/>
+                        <TextBlock Text="{l:Tr Fix.Group.Empty}" Style="{StaticResource T.Muted}" Visibility="{Binding SafeItems.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                        <ItemsControl ItemsSource="{Binding SafeItems}" ItemTemplate="{StaticResource FixItem}"/>
+                        <TextBlock Text="{l:Tr FixPlanGroup.NeedsConfirmation}" Style="{StaticResource T.H3}" Foreground="{DynamicResource State.Warn}" Margin="0,10,0,0"/>
+                        <TextBlock Text="{l:Tr Fix.Group.ConfirmDesc}" Style="{StaticResource T.Muted}"/>
+                        <TextBlock Text="{l:Tr Fix.Group.Empty}" Style="{StaticResource T.Muted}" Visibility="{Binding ConfirmItems.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                        <ItemsControl ItemsSource="{Binding ConfirmItems}" ItemTemplate="{StaticResource FixItem}"/>
+                        <TextBlock Text="{l:Tr FixPlanGroup.NotLocallyFixable}" Style="{StaticResource T.H3}" Foreground="{DynamicResource State.Info}" Margin="0,10,0,0"/>
+                        <TextBlock Text="{l:Tr Fix.Group.AdviceDesc}" Style="{StaticResource T.Muted}"/>
+                        <TextBlock Text="{l:Tr Fix.Group.Empty}" Style="{StaticResource T.Muted}" Visibility="{Binding AdviceItems.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                        <ItemsControl ItemsSource="{Binding AdviceItems}" ItemTemplate="{StaticResource FixItem}"/>
+                        <TextBlock Text="{l:Tr FixPlanGroup.Inconclusive}" Style="{StaticResource T.H3}" Foreground="{DynamicResource State.Inconclusive}" Margin="0,10,0,0"/>
+                        <TextBlock Text="{l:Tr Fix.Group.Empty}" Style="{StaticResource T.Muted}" Visibility="{Binding InconclusiveItems.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                        <ItemsControl ItemsSource="{Binding InconclusiveItems}" ItemTemplate="{StaticResource FixItem}"/>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Style="{StaticResource Btn.Primary}" Command="{Binding ApplyCommand}" Margin="0,0,8,6" Content="{l:Tr Fix.ApplyApproved}"/>
+                            <Button Command="{Binding SkipCommand}" Margin="0,0,8,6" Content="{l:Tr Common.Skip}"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Steps}" Margin="0,8,0,0" MaxHeight="220">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="64"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Time}" Style="{StaticResource T.Muted}" FontFamily="{StaticResource Font.Mono}" FontSize="11" FlowDirection="LeftToRight"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" FontSize="12.5" TextWrapping="Wrap"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{l:Tr Fix.Journal}" Style="{StaticResource T.H3}" Margin="0,12,0,4"/>
+                    <TextBlock Text="{l:Tr Fix.JournalEmpty}" Style="{StaticResource T.Muted}" Visibility="{Binding Journal.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                    <ItemsControl ItemsSource="{Binding Journal}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Bg.Panel}" CornerRadius="8" Padding="10,6" Margin="0,3" BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding OutcomeText, Mode=OneWay}" Foreground="{Binding Brush}" FontWeight="SemiBold"/></TextBlock>
+                                            <TextBlock Text="{Binding Reason}" Style="{StaticResource T.Secondary}"/>
+                                            <TextBlock Text="{Binding BeforeAfter}" Style="{StaticResource T.Muted}" Visibility="{Binding BeforeAfter, Converter={StaticResource NotNull}}"/>
+                                            <TextBlock Text="{Binding When}" Style="{StaticResource T.Muted}" FontSize="11" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding UndoCommand}" VerticalAlignment="Center" Visibility="{Binding CanUndo, Converter={StaticResource Vis}}">
+                                            <StackPanel Orientation="Horizontal"><c:Icon Data="{StaticResource Icon.Undo}" Stroke="{DynamicResource Text.Primary}" Width="16" Height="16"/><TextBlock Text="{l:Tr Fix.Undo}" Margin="6,0,0,0"/></StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Auto-Heal -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" DataContext="{Binding Fix}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <c:Icon Data="{StaticResource Icon.Heal}" Stroke="{DynamicResource Accent}" Width="22" Height="22"/>
+                            <TextBlock Text="{l:Tr Heal.Title}" Style="{StaticResource T.H2}" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource Btn.Danger}" Command="{Binding EmergencyDisableCommand}" Content="{l:Tr Heal.Emergency}"/>
+                    </Grid>
+                    <TextBlock Text="{l:Tr Heal.Desc}" Style="{StaticResource T.Secondary}" Margin="0,6,0,8"/>
+                    <CheckBox IsChecked="{Binding AutoHealEnabled}" Content="{l:Tr Heal.EnableToggle}"/>
+                    <TextBlock Text="{Binding AutoHealStatus}" Style="{StaticResource T.Muted}" Margin="48,2,0,8"/>
+                    <TextBlock Text="{l:Tr Heal.Allowlist}" Style="{StaticResource T.Label}" Margin="0,4,0,4"/>
+                    <ItemsControl ItemsSource="{Binding HealItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,3">
+                                    <CheckBox IsChecked="{Binding IsAllowed}" Content="{Binding Title}"/>
+                                    <TextBlock Text="{Binding Why}" Style="{StaticResource T.Muted}" Margin="48,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{l:Tr Heal.Limits}" Style="{StaticResource T.Muted}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <!-- Steps -->
+                <Border Style="{StaticResource Card}" Margin="0,0,6,0" DataContext="{Binding Scan}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Scan.PipelineTitle}" Style="{StaticResource T.H3}"/>
+                        <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Margin="0,10"/>
+                        <ItemsControl ItemsSource="{Binding Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,4" Padding="10,8" CornerRadius="10" Background="{DynamicResource Bg.Panel}" BorderBrush="{Binding Brush}" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <c:Icon Data="{Binding Icon}" Stroke="{Binding Brush}" Width="20" Height="20" VerticalAlignment="Top"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Number, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Title, Mode=OneWay}"/></TextBlock>
+                                                <TextBlock Text="{Binding Message}" Style="{StaticResource T.Secondary}" Visibility="{Binding Message, Converter={StaticResource NotNull}}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <!-- Findings -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" DataContext="{Binding Scan}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="{l:Tr Diag.Findings}" Style="{StaticResource T.H3}"/>
+                            <Border HorizontalAlignment="Right" CornerRadius="10" Padding="10,3" Background="{Binding VerdictBrush, Converter={StaticResource Soft}}" Visibility="{Binding HasReport, Converter={StaticResource Vis}}">
+                                <TextBlock Text="{Binding VerdictText}" Foreground="{Binding VerdictBrush}" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{l:Tr Diag.NoReport}" Style="{StaticResource T.Muted}" Margin="0,8,0,0" Visibility="{Binding HasReport, Converter={StaticResource InvVis}}"/>
+                        <TextBlock Text="{Binding ReportTime}" Style="{StaticResource T.Muted}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding VerdictSummary}" Style="{StaticResource T.Secondary}" Margin="0,4,0,0"/>
+                        <ItemsControl ItemsSource="{Binding Findings}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Padding="12,6" Margin="0,4" Background="{DynamicResource Bg.Panel}" CornerRadius="6">
+                                        <StackPanel>
+                                            <TextBlock><Run Text="{Binding Severity, Mode=OneWay}" Foreground="{Binding Brush}" FontWeight="Bold"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                                            <TextBlock Text="{Binding Evidence}" Style="{StaticResource T.Secondary}"/>
+                                            <TextBlock Text="{Binding Caveat}" Style="{StaticResource T.Muted}" FontStyle="Italic" Visibility="{Binding HasCaveat, Converter={StaticResource Vis}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{l:Tr Diag.NextSteps}" Style="{StaticResource T.H3}" Margin="0,12,0,4" Visibility="{Binding HasReport, Converter={StaticResource Vis}}"/>
+                        <TextBlock Text="{Binding NextSteps}" Style="{StaticResource T.Body}" Visibility="{Binding HasReport, Converter={StaticResource Vis}}"/>
+                        <TextBlock Text="{Binding ComparisonText}" Style="{StaticResource T.Secondary}" Margin="0,10,0,0" Visibility="{Binding HasReport, Converter={StaticResource Vis}}"/>
+                        <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasReport, Converter={StaticResource Vis}}">
+                            <Button Command="{Binding ToggleTechnicalCommand}" Margin="0,0,6,6" Content="{l:Tr Report.Technical}"/>
+                            <Button Command="{Binding ExportJsonCommand}" Margin="0,0,6,6" Content="{l:Tr Report.ExportJson}"/>
+                            <Button Command="{Binding ExportCsvCommand}" Margin="0,0,6,6" Content="{l:Tr Report.ExportCsv}"/>
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Technical}" Visibility="{Binding ShowTechnical, Converter={StaticResource Vis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource T.Muted}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource T.Value}" HorizontalAlignment="Left" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- What this cannot tell you -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Diag.LimitsTitle}" Style="{StaticResource T.H3}"/>
+                    <TextBlock Text="{l:Tr Diag.Limits}" Style="{StaticResource T.Secondary}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Previous runs -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" DataContext="{Binding History}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Diag.Previous}" Style="{StaticResource T.H3}"/>
+                    <TextBlock Text="{l:Tr Diag.PreviousEmpty}" Style="{StaticResource T.Muted}" Margin="0,6,0,0" Visibility="{Binding Scans.Count, Converter={StaticResource PageVis}, ConverterParameter=0}"/>
+                    <ItemsControl ItemsSource="{Binding Scans}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="0,0,0,6" HorizontalContentAlignment="Stretch" Padding="12,7" Command="{Binding DataContext.History.OpenScanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding When}" Style="{StaticResource T.Value}" HorizontalAlignment="Left"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Verdict}" Foreground="{Binding Brush}" FontWeight="SemiBold"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource T.Secondary}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"><Run Text="{Binding Target, Mode=OneWay}"/><Run Text=" — "/><Run Text="{Binding Summary, Mode=OneWay}"/></TextBlock>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
