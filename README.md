@@ -11,7 +11,7 @@ No AI, no paid API, no subscription, no account, no cloud. Nothing leaves your P
 ## English
 
 ### Run
-- Portable build: run the publish script below, then open `artifacts\NetworkBeast-win-x64\NetworkBeast.exe` (self-contained, no .NET install needed). No ready-made binary is included in this repository.
+- Ready to run: download the ZIP from [Releases](https://github.com/Mwotayyem/network-beast/releases/latest), extract it, and open `NetworkBeast.exe` (64-bit Windows, no .NET install needed). It is not code-signed, so Windows SmartScreen may warn on first launch.
 - From source: `dotnet run --project src\NetworkBeast.App` (needs .NET SDK 10).
 
 ### Build, test, publish
@@ -58,7 +58,7 @@ See `FEATURES.md` for the full Implemented / Partial / Not supported matrix.
 ## العربية
 
 ### التشغيل
-- النسخة المحمولة: شغّل سكربت النشر بالأسفل، ثم افتح `artifacts\NetworkBeast-win-x64\NetworkBeast.exe` (مستقلة، لا تحتاج تثبيت .NET). لا توجد نسخة جاهزة داخل هذا المستودع.
+- نسخة جاهزة: حمّل ملف ZIP من [Releases](https://github.com/Mwotayyem/network-beast/releases/latest)، وفك الضغط عنه، ثم افتح `NetworkBeast.exe` (لنظام Windows 64-bit، ولا تحتاج تثبيت .NET). النسخة غير موقّعة رقمياً، فقد يظهر تحذير SmartScreen عند أول تشغيل.
 - من الكود المصدري: `dotnet run --project src\NetworkBeast.App` (يتطلب .NET SDK 10).
 
 ### البناء والاختبار والنشر

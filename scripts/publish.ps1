@@ -22,7 +22,7 @@ Write-Host "== publish self-contained win-x64"
 dotnet publish src\NetworkBeast.App\NetworkBeast.App.csproj -c Release -r win-x64 --self-contained true -o $out -p:DebugType=none
 if ($LASTEXITCODE) { throw 'publish failed' }
 
-Copy-Item README.md, PRIVACY.md, FEATURES.md, FEATURE_STATUS.md -Destination $out
+Copy-Item LICENSE, README.md, PRIVACY.md, FEATURES.md, FEATURE_STATUS.md -Destination $out
 if (Test-Path $zip) { Remove-Item -Force $zip }
 Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zip
 $size = [math]::Round((Get-Item $zip).Length / 1MB, 1)
